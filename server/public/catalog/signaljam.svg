@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img" aria-label="SignalJam">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1730"/><stop offset="1" stop-color="#050a18"/></linearGradient>
+  <radialGradient id="glow" cx="50%" cy="46%" r="46%"><stop offset="0" stop-color="#22d3ee" stop-opacity=".28"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+  <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a5f"/><stop offset="1" stop-color="#0f2240"/></linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#38bdf8" stroke-opacity=".08" stroke-width="1"/></pattern>
+</defs>
+<rect width="600" height="800" fill="url(#bg)"/>
+<rect width="600" height="800" fill="url(#grid)"/>
+<rect width="600" height="800" fill="url(#glow)"/>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" fill="#38bdf8" fill-opacity=".7" font-size="15">
+  <text x="28" y="44">// ABS0LUT T00ls</text>
+  <text x="572" y="44" text-anchor="end">MULTI-BAND</text>
+</g>
+<path d="M28 60H120M480 60H572" stroke="#38bdf8" stroke-opacity=".35"/>
+
+<rect x="154.0" y="160" width="12" height="170" rx="6.0" fill="#0b1730" stroke="url(#edge)" stroke-width="2"/><circle cx="160" cy="160" r="7.0" fill="#22d3ee"/><rect x="254.0" y="160" width="12" height="170" rx="6.0" fill="#0b1730" stroke="url(#edge)" stroke-width="2"/><circle cx="260" cy="160" r="7.0" fill="#22d3ee"/><rect x="334.0" y="160" width="12" height="170" rx="6.0" fill="#0b1730" stroke="url(#edge)" stroke-width="2"/><circle cx="340" cy="160" r="7.0" fill="#22d3ee"/><rect x="434.0" y="160" width="12" height="170" rx="6.0" fill="#0b1730" stroke="url(#edge)" stroke-width="2"/><circle cx="440" cy="160" r="7.0" fill="#22d3ee"/>
+<rect x="100" y="320" width="400" height="230" rx="26" fill="url(#body)" stroke="url(#edge)" stroke-width="3"/>
+<rect x="132" y="352" width="190" height="82" rx="10" fill="#041022" stroke="#38bdf8" stroke-opacity=".6"/>
+<g font-family="ui-monospace,monospace" font-size="15" fill="#67e8f9">
+ <text x="148" y="380">BAND 1 ▮▮▮▮▯</text>
+ <text x="148" y="402">BAND 2 ▮▮▯▯▯</text>
+ <text x="148" y="424" fill-opacity=".6">BAND 3-4  IDLE</text>
+</g>
+<circle cx="390" cy="392" r="34" fill="#0a1a33" stroke="#38bdf8" stroke-opacity=".7" stroke-width="2"/>
+<path d="M390 392l18 -18" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+<rect x="132" y="470" width="336" height="14" rx="7" fill="#0a1a33"/><rect x="132" y="470" width="210" height="14" rx="7" fill="#22d3ee" fill-opacity=".8"/>
+<circle cx="150" cy="520" r="8" fill="#34d399"/><circle cx="180" cy="520" r="8" fill="#fbbf24"/><circle cx="210" cy="520" r="8" fill="#38bdf8"/>
+<path d="M244 102.0 A56 56 0 0 1 356 102.0" fill="none" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"/><path d="M204 82.0 A96 96 0 0 1 396 82.0" fill="none" stroke="#22d3ee" stroke-opacity="0.41" stroke-width="3" stroke-linecap="round"/><path d="M164 62.0 A136 136 0 0 1 436 62.0" fill="none" stroke="#22d3ee" stroke-opacity="0.27" stroke-width="3" stroke-linecap="round"/>
+
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" fill="#67e8f9" fill-opacity=".8">
+  <text x="28" y="772">$ ./signaljam --status ok</text>
+</g>
+<rect x="8" y="8" width="584" height="784" rx="14" fill="none" stroke="#38bdf8" stroke-opacity=".25"/>
+</svg>

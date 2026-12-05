@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img" aria-label="Wireless &amp; RF Tools">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1730"/><stop offset="1" stop-color="#050a18"/></linearGradient>
+  <radialGradient id="glow" cx="50%" cy="46%" r="46%"><stop offset="0" stop-color="#22d3ee" stop-opacity=".28"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+  <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a5f"/><stop offset="1" stop-color="#0f2240"/></linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#38bdf8" stroke-opacity=".08" stroke-width="1"/></pattern>
+</defs>
+<rect width="600" height="800" fill="url(#bg)"/>
+<rect width="600" height="800" fill="url(#grid)"/>
+<rect width="600" height="800" fill="url(#glow)"/>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" fill="#38bdf8" fill-opacity=".7" font-size="15">
+  <text x="28" y="44">// ABS0LUT T00ls</text>
+  <text x="572" y="44" text-anchor="end">CATEGORY</text>
+</g>
+<path d="M28 60H120M480 60H572" stroke="#38bdf8" stroke-opacity=".35"/>
+
+<g transform="translate(300,360)"><g fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round"><circle r="14" fill="#22d3ee"/><path d="M-60 -30a70 70 0 0 1 120 0"/><path d="M-100 -50a118 118 0 0 1 200 0" stroke-opacity=".6"/><path d="M-60 30a70 70 0 0 0 120 0"/><path d="M-100 50a118 118 0 0 0 200 0" stroke-opacity=".6"/></g></g>
+<text x="300" y="640" text-anchor="middle" font-family="ui-monospace,monospace" font-size="30" fill="#e0f2fe" font-weight="700">Wireless &amp; RF Tools</text>
+<text x="300" y="676" text-anchor="middle" font-family="ui-monospace,monospace" font-size="16" fill="#67e8f9" fill-opacity=".75">sdr / receivers / analysis</text>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" fill="#67e8f9" fill-opacity=".8">
+  <text x="28" y="772">$ ./wireless_&amp;_rf_tools --status ok</text>
+</g>
+<rect x="8" y="8" width="584" height="784" rx="14" fill="none" stroke="#38bdf8" stroke-opacity=".25"/>
+</svg>

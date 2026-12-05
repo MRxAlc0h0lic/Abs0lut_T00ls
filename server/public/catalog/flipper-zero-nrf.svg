@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img" aria-label="Flipper Zero + NRF">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1730"/><stop offset="1" stop-color="#050a18"/></linearGradient>
+  <radialGradient id="glow" cx="50%" cy="46%" r="46%"><stop offset="0" stop-color="#22d3ee" stop-opacity=".28"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+  <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a5f"/><stop offset="1" stop-color="#0f2240"/></linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#38bdf8" stroke-opacity=".08" stroke-width="1"/></pattern>
+</defs>
+<rect width="600" height="800" fill="url(#bg)"/>
+<rect width="600" height="800" fill="url(#grid)"/>
+<rect width="600" height="800" fill="url(#glow)"/>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" fill="#38bdf8" fill-opacity=".7" font-size="15">
+  <text x="28" y="44">// ABS0LUT T00ls</text>
+  <text x="572" y="44" text-anchor="end">EXPANSION</text>
+</g>
+<path d="M28 60H120M480 60H572" stroke="#38bdf8" stroke-opacity=".35"/>
+
+<g transform="translate(0,0)">
+
+<rect x="150" y="170" width="300" height="360" rx="46" fill="url(#body)" stroke="url(#edge)" stroke-width="3"/>
+<rect x="178" y="204" width="244" height="136" rx="16" fill="#041022" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<rect x="186" y="212" width="228" height="120" rx="10" fill="#0a2a3d"/>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="16" fill="#67e8f9">
+ <text x="202" y="246">>_ NRF24</text>
+ <text x="202" y="272" fill-opacity=".7">Sub-GHz  NFC</text>
+ <text x="202" y="296" fill-opacity=".7">RFID  IR  GPIO</text>
+</g>
+<circle cx="300.0" cy="470" r="64" fill="#0a1a33" stroke="#38bdf8" stroke-opacity=".7" stroke-width="2"/>
+<circle cx="300.0" cy="470" r="22" fill="#38bdf8" fill-opacity=".85"/>
+<path d="M300.0 420l10 14h-20z M300.0 520l10 -14h-20z M250.0 470l14 10v-20z M350.0 470l-14 10v-20z" fill="#67e8f9"/>
+<circle cx="210" cy="522" r="20" fill="#0a1a33" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="390" cy="522" r="20" fill="#0a1a33" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+
+<rect x="190" y="548" width="220" height="92" rx="10" fill="#0b2a1f" stroke="#34d399" stroke-opacity=".8" stroke-width="2"/>
+<rect x="204" y="622" width="10" height="18" rx="2" fill="#fbbf24" fill-opacity=".85"/><rect x="226" y="622" width="10" height="18" rx="2" fill="#fbbf24" fill-opacity=".85"/><rect x="248" y="622" width="10" height="18" rx="2" fill="#fbbf24" fill-opacity=".85"/><rect x="270" y="622" width="10" height="18" rx="2" fill="#fbbf24" fill-opacity=".85"/><rect x="292" y="622" width="10" height="18" rx="2" fill="#fbbf24" fill-opacity=".85"/><rect x="314" y="622" width="10" height="18" rx="2" fill="#fbbf24" fill-opacity=".85"/><rect x="336" y="622" width="10" height="18" rx="2" fill="#fbbf24" fill-opacity=".85"/><rect x="358" y="622" width="10" height="18" rx="2" fill="#fbbf24" fill-opacity=".85"/><rect x="380" y="622" width="10" height="18" rx="2" fill="#fbbf24" fill-opacity=".85"/>
+<rect x="230" y="566" width="64" height="40" rx="4" fill="#0a1a33" stroke="#38bdf8" stroke-opacity=".7"/>
+<text x="262" y="592" text-anchor="middle" font-family="ui-monospace,monospace" font-size="14" fill="#67e8f9">nRF24</text>
+<path d="M330 578h60" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+<path d="M330 596h60" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-opacity=".6"/>
+<rect x="435.0" y="480" width="10" height="120" rx="5.0" fill="#0b1730" stroke="url(#edge)" stroke-width="2"/><circle cx="440" cy="480" r="6.0" fill="#22d3ee"/>
+<path d="M396 448.0 A44 44 0 0 1 484 448.0" fill="none" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"/><path d="M362 431.0 A78 78 0 0 1 518 431.0" fill="none" stroke="#22d3ee" stroke-opacity="0.41" stroke-width="3" stroke-linecap="round"/><path d="M328 414.0 A112 112 0 0 1 552 414.0" fill="none" stroke="#22d3ee" stroke-opacity="0.27" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" fill="#67e8f9" fill-opacity=".8">
+  <text x="28" y="772">$ ./flipper_zero_plus_nrf --status ok</text>
+</g>
+<rect x="8" y="8" width="584" height="784" rx="14" fill="none" stroke="#38bdf8" stroke-opacity=".25"/>
+</svg>
