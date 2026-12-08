@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Search, Grid3X3, List, X } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import { ProductGridSkeleton } from '../components/LoadingSpinner';
+import ProductImage from '../components/ProductImage';
+import { useProductUpdated, replaceProduct } from '../lib/productEvents';
 
 const Shop = () => {
     const [products, setProducts] = useState([]);
@@ -18,6 +20,8 @@ const Shop = () => {
         ['newest', 'price-low', 'price-high'].includes(searchParams.get('sort')) ? searchParams.get('sort') : 'newest'
     );
     const [viewMode, setViewMode] = useState('grid'); // grid or list
+
+    useProductUpdated((updated) => setProducts((prev) => replaceProduct(prev, updated)));
 
     useEffect(() => {
         fetchCategories();
@@ -228,11 +232,7 @@ const ListProductCard = ({ product }) => {
             className="flex gap-6 p-4 rounded-2xl glass card-hover animate-fade-in-up"
         >
             <div className="w-32 h-32 rounded-xl overflow-hidden flex-shrink-0 image-zoom">
-                <img
-                    src={product.image || '/placeholder.svg'}
-                    alt={product.name}
-                    className="w-full h-full object-cover"
-                />
+                <ProductImage src={product.image} alt={`${product.name} product photo`} className="w-full h-full" />
             </div>
             <div className="flex-1 flex flex-col justify-center">
                 <span className="text-xs font-medium text-brand-500 uppercase tracking-wide">
@@ -241,7 +241,7 @@ const ListProductCard = ({ product }) => {
                 <h3 className="text-lg font-bold text-neutral-900 dark:text-white mt-1">{product.name}</h3>
                 <p className="text-sm text-neutral-500 line-clamp-2 mt-1">{product.description}</p>
                 <p className="text-xl font-bold gradient-primary-text mt-2">
-                    {product.price.toLocaleString()} EGP
+                    {Number(product.price).toLocaleString()} EGP
                 </p>
             </div>
         </Link>

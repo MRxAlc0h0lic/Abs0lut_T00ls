@@ -3,19 +3,13 @@ import { createContext, useContext, useEffect, useState } from "react";
 const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
-  const [theme, setTheme] = useState("dark");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
+  // index.html applies the saved theme before first paint; start from the same value
+  const [theme, setTheme] = useState(() => {
     const savedTheme = localStorage.getItem("theme");
-    if (savedTheme && (savedTheme === "dark" || savedTheme === "light")) {
-      setTheme(savedTheme);
-    }
-    setMounted(true);
-  }, []);
+    return savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
+  });
 
   useEffect(() => {
-    if (!mounted) return;
 
     const root = document.documentElement;
     
@@ -32,7 +26,7 @@ export const ThemeProvider = ({ children }) => {
     
 
     root.style.colorScheme = theme;
-  }, [theme, mounted]);
+  }, [theme]);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
@@ -45,6 +39,7 @@ export const ThemeProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (!context) {

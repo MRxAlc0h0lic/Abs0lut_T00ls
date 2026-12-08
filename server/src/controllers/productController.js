@@ -1,5 +1,28 @@
+const fs = require('fs');
+const path = require('path');
 const Product = require('../models/productModel');
 const Category = require('../models/categoryModel');
+
+const UPLOAD_DIR = path.join(__dirname, '../../public/uploads');
+
+// Remove a file multer already wrote when the request is rejected afterwards.
+const discardUpload = (file) => {
+    if (file && file.path) fs.promises.unlink(file.path).catch(() => {});
+};
+
+// Delete an uploaded image that no product references any more.
+// Only files inside public/uploads are ever touched (never the /catalog art).
+const removeOrphanUpload = async (imagePath) => {
+    if (typeof imagePath !== 'string' || !imagePath.startsWith('/uploads/')) return;
+    const name = path.basename(imagePath);
+    if (!name || name === '.gitkeep') return;
+    if (await Product.countByImage(imagePath)) return;
+    fs.promises.unlink(path.join(UPLOAD_DIR, name)).catch(() => {});
+};
+
+// Image references must be a site path (/catalog/..., /uploads/...) or an http(s) URL.
+const isSafeImageRef = (value) =>
+    typeof value === 'string' && (/^\/(?!\/)/.test(value) || /^https?:\/\//i.test(value));
 
 const parseTags = (tags) => {
     if (!tags) return [];
@@ -78,14 +101,19 @@ exports.createProduct = async (req, res) => {
     try {
         const productData = { ...req.body };
         const price = Number(productData.price);
-        if (!productData.name || !productData.category || !Number.isFinite(price)) {
+        if (!productData.name || !productData.category || !Number.isFinite(price) || price < 0) {
+            discardUpload(req.file);
             return res.status(400).json({ error: 'Name, category, and valid price are required' });
         }
         productData.price = price;
         productData.category = String(productData.category).trim().toLowerCase();
         const existingCategory = await Category.findByName(productData.category);
         if (!existingCategory) {
+            discardUpload(req.file);
             return res.status(400).json({ error: 'Category does not exist. Please add it in Admin first.' });
+        }
+        if (!req.file && productData.image && !isSafeImageRef(String(productData.image).trim())) {
+            return res.status(400).json({ error: 'Image must be a /path on this site or an http(s) URL' });
         }
         productData.tags = parseTags(productData.tags);
         productData.specs = parseSpecs(productData.specs);
@@ -102,20 +130,34 @@ exports.createProduct = async (req, res) => {
 };
 
 exports.updateProduct = async (req, res) => {
+    const reject = (status, error) => {
+        discardUpload(req.file);
+        return res.status(status).json({ error });
+    };
     try {
+        const existing = await Product.getById(req.params.id);
+        if (!existing) return reject(404, 'Product not found');
+
         const productData = { ...req.body };
+        if (productData.name !== undefined) {
+            productData.name = String(productData.name).trim();
+            if (!productData.name) return reject(400, 'Name cannot be empty');
+        }
+        if (productData.description !== undefined) {
+            productData.description = String(productData.description).trim();
+        }
         if (productData.price !== undefined) {
             const price = Number(productData.price);
-            if (!Number.isFinite(price)) {
-                return res.status(400).json({ error: 'Valid price is required' });
+            if (!Number.isFinite(price) || price < 0) {
+                return reject(400, 'Price must be a non-negative number');
             }
-            productData.price = price;
+            productData.price = Math.round(price * 100) / 100;
         }
         if (productData.category !== undefined) {
             productData.category = String(productData.category).trim().toLowerCase();
             const existingCategory = await Category.findByName(productData.category);
             if (!existingCategory) {
-                return res.status(400).json({ error: 'Category does not exist. Please add it in Admin first.' });
+                return reject(400, 'Category does not exist. Please add it in Admin first.');
             }
         }
         if (productData.tags !== undefined) {
@@ -127,20 +169,28 @@ exports.updateProduct = async (req, res) => {
         if (productData.stock !== undefined) {
             const stock = parseStock(productData.stock);
             if (stock === null) {
-                return res.status(400).json({ error: 'Stock must be a non-negative number' });
+                return reject(400, 'Stock must be a non-negative number');
             }
             productData.stock = stock;
         }
         if (req.file) {
             productData.image = `/uploads/${req.file.filename}`;
+        } else if (productData.image !== undefined) {
+            productData.image = String(productData.image).trim();
+            if (productData.image && !isSafeImageRef(productData.image)) {
+                return reject(400, 'Image must be a /path on this site or an http(s) URL');
+            }
+            if (!productData.image) productData.image = null;
         }
 
-        const updated = await Product.update(req.params.id, productData);
-        if (!updated) {
-            return res.status(404).json({ error: 'Product not found' });
-        }
-        res.json({ success: true });
+        await Product.update(req.params.id, productData);
+        const updated = await Product.getById(req.params.id);
+
+        if (updated.image !== existing.image) await removeOrphanUpload(existing.image);
+
+        res.json({ success: true, product: updated });
     } catch (err) {
+        discardUpload(req.file);
         res.status(500).json({ error: err.message });
     }
 };

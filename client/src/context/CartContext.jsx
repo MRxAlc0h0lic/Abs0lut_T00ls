@@ -1,7 +1,9 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useProductUpdated } from '../lib/productEvents';
 
 const CartContext = createContext();
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useCart = () => useContext(CartContext);
 
 export const CartProvider = ({ children }) => {
@@ -13,6 +15,16 @@ export const CartProvider = ({ children }) => {
     useEffect(() => {
         localStorage.setItem('cart', JSON.stringify(cart));
     }, [cart]);
+
+    // Keep cart lines in sync with in-place product edits (name, image, price, stock).
+    // Checkout re-prices from the database anyway; this keeps the displayed total honest.
+    useProductUpdated((updated) => {
+        setCart(prev => prev.some(item => item.id === updated.id)
+            ? prev.map(item => item.id === updated.id
+                ? { ...item, name: updated.name, image: updated.image, price: updated.price, stock: updated.stock }
+                : item)
+            : prev);
+    });
 
     const maxFor = (item) => (Number.isFinite(item.stock) && item.stock > 0 ? item.stock : Infinity);
 

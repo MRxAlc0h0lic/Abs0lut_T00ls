@@ -1,23 +1,24 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 const AuthContext = createContext();
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState(null);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
+    // Restore the saved session synchronously on first render
+    const [user, setUser] = useState(() => {
         const token = localStorage.getItem('token');
-        const role = localStorage.getItem('role');
-        const username = localStorage.getItem('username');
+        if (!token) return null;
         const id = localStorage.getItem('userId');
-        if (token) {
-            setUser({ token, role, username, id: id ? Number(id) : null });
-        }
-        setLoading(false);
-    }, []);
+        return {
+            token,
+            role: localStorage.getItem('role'),
+            username: localStorage.getItem('username'),
+            id: id ? Number(id) : null
+        };
+    });
+    const loading = false;
 
     const login = (data) => {
         localStorage.setItem('token', data.token);

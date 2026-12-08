@@ -82,6 +82,12 @@ const Product = {
         return result.changes;
     },
 
+    countByImage: async (image) => {
+        const db = getDB();
+        const row = await db.get('SELECT COUNT(*) AS count FROM products WHERE image = ?', [image]);
+        return row ? row.count : 0;
+    },
+
     adjustStock: async (id, delta) => {
         const db = getDB();
         await db.run('UPDATE products SET stock = MAX(0, COALESCE(stock, 0) + ?) WHERE id = ?', [delta, id]);

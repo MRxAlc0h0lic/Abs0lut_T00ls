@@ -1,6 +1,6 @@
 # Abs0lut T00ls
 
-Cybersecurity and hardware pentesting gear e-commerce platform (Flipper Zero, NRF modules, RF test hardware).
+Cybersecurity and hardware pentesting gear e-commerce platform (Dual-RF multi-tools, field testing kits, RF test modules).
 Full-stack project: **Express + SQLite** backend, **React + Vite + Tailwind** frontend.
 
 ## Quick start
@@ -44,12 +44,41 @@ To force-reset it at any time: `cd server && npm run reset-admin`.
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` / `ADMIN_EMAIL` | `admin` / `admin` / ... | Seeded admin account |
 | `DB_FILE`        | `data/abs0lut_tools.db`                   | SQLite database file |
 
+## Storefront assistant (chatbot)
+
+A floating assistant (bottom-right on every page) answers product, price, specs, stock,
+recommendation, shipping and payment questions in **English and Arabic**. Replies render LTR or RTL
+per message. It runs entirely on the Express server (`server/src/chatbot/assistant.js`,
+`POST /api/assistant/chat`) and reads the live SQLite catalog, so no API key or third-party
+service is involved and price edits show up in its answers immediately.
+
+## Editing products in place
+
+Signed in as admin, use **Edit** on any product card, **Edit product** on a product page, or the
+**Edit** button in *Admin → Manage Products*. The modal changes the image (upload or URL), title,
+description, price, stock and, under *More fields*, category, tags and specs. Only changed fields
+are sent (`PATCH /api/products/:id`). Changes are saved to SQLite and every open view updates
+without a reload. Uploaded images go to `server/public/uploads`; an upload is deleted
+automatically once no product uses it.
+
+## Catalog
+
+The default catalog is in `server/src/config/seedData.js`. It holds customer-facing data only:
+name, description, specs, retail price (EGP), stock and image. Product photos live in
+`server/public/catalog/photos/` (served at `/catalog/photos/...`, 900x1200, 3:4); see
+`CREDITS.md` there for the one third-party photo (CC BY-SA 2.0).
+
+When `CATALOG_VERSION` changes, the next server start migrates an existing database once, in a
+single transaction. Products are rewritten in place (same id), and retired seed products are removed.
+Products you created yourself are never touched, and later admin edits are never overwritten.
+
 ## Useful commands
 
 ```bash
 cd server
 npm run seed          # init DB, seed catalog (only if empty) and sync the admin user
 npm run reset-admin   # reset admin to the .env credentials
+npm test              # assistant test suite (English + Arabic cases)
 # To start from a clean catalog: stop the server, delete server/data/abs0lut_tools.db, start again.
 
 cd client

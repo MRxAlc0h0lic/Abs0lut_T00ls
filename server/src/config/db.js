@@ -37,24 +37,95 @@ const ensureAdmin = async () => {
     return 'created';
 };
 
-const seedCatalog = async () => {
+const productValues = (p) => [
+    p.name, p.price, p.category, p.image, p.description,
+    JSON.stringify(p.tags || []), p.stock ?? 0, JSON.stringify(p.specs || {})
+];
+
+const insertProduct = (p) => db.run(
+    `INSERT INTO products (name, price, category, image, description, tags, stock, specs, rating, rating_count)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0)`,
+    productValues(p)
+);
+
+// One-time move of an existing database to the current seed catalog (CATALOG_VERSION).
+// Products are rewritten in place, so they keep their id and existing carts, wishlists and
+// links still resolve. Only rows that carry a seed name are touched; products an admin
+// created are left alone. Ratings belonged to the old products, so they are reset.
+const migrateCatalog = async () => {
+    const log = [];
     for (const c of seed.categories) {
-        await db.run('INSERT OR IGNORE INTO categories (name, image) VALUES (?, ?)', [c.name, c.image]);
-    }
-    const { count } = await db.get('SELECT COUNT(*) AS count FROM products');
-    if (count > 0) return false;
-    for (const p of seed.products) {
-        await db.run(
-            `INSERT INTO products (name, price, category, image, description, tags, rating, rating_count, stock, specs)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [
-                p.name, p.price, p.category, p.image, p.description,
-                JSON.stringify(p.tags || []), p.rating || 0, p.rating_count || 0,
-                p.stock ?? 0, JSON.stringify(p.specs || {})
-            ]
+        if (!c.replaces) continue;
+        const { inUse } = await db.get(
+            'SELECT COUNT(*) AS inUse FROM products WHERE category = ? AND name NOT IN (SELECT value FROM json_each(?))',
+            [c.replaces, JSON.stringify(seed.products.flatMap((p) => p.replaces || []))]
         );
+        const exists = await db.get('SELECT id FROM categories WHERE name = ?', [c.name]);
+        if (!inUse && !exists) {
+            const r = await db.run('UPDATE categories SET name = ?, image = ? WHERE name = ?', [c.name, c.image, c.replaces]);
+            if (r.changes) log.push(`category "${c.replaces}" -> "${c.name}"`);
+        }
     }
-    return true;
+
+    for (const p of seed.products) {
+        let row = await db.get('SELECT id FROM products WHERE name = ?', [p.name]);
+        for (const old of p.replaces || []) {
+            if (row) break;
+            row = await db.get('SELECT id FROM products WHERE name = ?', [old]);
+        }
+        if (row) {
+            await db.run(
+                `UPDATE products SET name = ?, price = ?, category = ?, image = ?, description = ?, tags = ?, stock = ?, specs = ?,
+                 rating = 0, rating_count = 0 WHERE id = ?`,
+                [...productValues(p), row.id]
+            );
+            await db.run('DELETE FROM product_ratings WHERE product_id = ?', [row.id]);
+            log.push(`#${row.id} -> ${p.name}`);
+        } else {
+            const r = await insertProduct(p);
+            log.push(`#${r.lastID} + ${p.name}`);
+        }
+    }
+
+    for (const name of seed.retired || []) {
+        const row = await db.get('SELECT id FROM products WHERE name = ?', [name]);
+        if (!row) continue;
+        await db.run('DELETE FROM product_ratings WHERE product_id = ?', [row.id]);
+        await db.run('DELETE FROM products WHERE id = ?', [row.id]);
+        log.push(`#${row.id} - ${name} (retired)`);
+    }
+    return log;
+};
+
+const seedCatalog = async () => {
+    const versionRow = await db.get("SELECT value FROM settings WHERE key = 'catalog_version'");
+    if (versionRow?.value === seed.CATALOG_VERSION) return false; // already current: admin edits win
+
+    await db.exec('BEGIN');
+    try {
+        const { count } = await db.get('SELECT COUNT(*) AS count FROM products');
+        let result;
+        if (count > 0) {
+            const log = await migrateCatalog();
+            log.forEach((line) => console.log(`[db] catalog: ${line}`));
+            result = false;
+        } else {
+            for (const p of seed.products) await insertProduct(p);
+            result = true;
+        }
+        for (const c of seed.categories) {
+            await db.run('INSERT OR IGNORE INTO categories (name, image) VALUES (?, ?)', [c.name, c.image]);
+        }
+        await db.run(
+            "INSERT INTO settings (key, value) VALUES ('catalog_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP",
+            [seed.CATALOG_VERSION]
+        );
+        await db.exec('COMMIT');
+        return result;
+    } catch (err) {
+        await db.exec('ROLLBACK');
+        throw err;
+    }
 };
 
 const initDB = async () => {

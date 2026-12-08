@@ -1,16 +1,26 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ShoppingCart, Heart, Eye, Trash2 } from 'lucide-react';
+import { ShoppingCart, Heart, Eye, Trash2, Pencil } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
+import { useProductUpdated } from '../lib/productEvents';
+import ProductImage from './ProductImage';
+import EditProductModal from './EditProductModal';
 
-const ProductCard = ({ product, index = 0 }) => {
+const ProductCard = ({ product: productProp, index = 0 }) => {
+    // Latest in-place edit of this product (if any) wins over the list data we were given.
+    const [edited, setEdited] = useState(null);
+    const [isEditing, setIsEditing] = useState(false);
+    useProductUpdated((updated) => {
+        if (updated.id === productProp.id) setEdited(updated);
+    });
+    const product = edited ? { ...productProp, ...edited } : productProp;
+
     const { addToCart } = useCart();
     const { toggleWishlist, isInWishlist } = useWishlist();
     const { user } = useAuth();
     const [isHovered, setIsHovered] = useState(false);
-    const [imageLoaded, setImageLoaded] = useState(false);
     const [isAdding, setIsAdding] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [deleteError, setDeleteError] = useState(null);
@@ -67,14 +77,11 @@ const ProductCard = ({ product, index = 0 }) => {
         >
             {/* Image container */}
             <div className="relative overflow-hidden rounded-2xl aspect-[3/4] mb-4 bg-neutral-100 dark:bg-neutral-800 card-hover">
-                {!imageLoaded && <div className="absolute inset-0 skeleton" />}
-
-                <img
-                    src={product.image || '/placeholder.svg'}
-                    alt={product.name}
-                    onLoad={() => setImageLoaded(true)}
-                    className={`object-cover w-full h-full transition-all duration-700 ${isHovered ? 'scale-110' : 'scale-100'
-                        } ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
+                <ProductImage
+                    src={product.image}
+                    alt={`${product.name} product photo`}
+                    className="absolute inset-0"
+                    imgClassName={`transition-transform duration-700 ${isHovered ? 'scale-110' : 'scale-100'}`}
                 />
 
                 <div className={`absolute inset-0 bg-gradient-to-t from-neutral-900/60 via-transparent to-transparent transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0'}`} />
@@ -119,8 +126,8 @@ const ProductCard = ({ product, index = 0 }) => {
                     </div>
                 )}
 
-                <div className="absolute top-3 left-3">
-                    <span className="px-3 py-1 text-xs font-medium rounded-full bg-white dark:bg-neutral-900/90 text-neutral-600 dark:text-neutral-300 backdrop-blur-sm">
+                <div className={`absolute top-3 left-3 ${outOfStock || lowStock ? 'max-w-[calc(100%-9rem)]' : 'max-w-[calc(100%-1.5rem)]'}`}>
+                    <span title={product.category} className="block truncate px-3 py-1 text-xs font-medium rounded-full bg-white dark:bg-neutral-900/90 text-neutral-600 dark:text-neutral-300 backdrop-blur-sm">
                         {product.category}
                     </span>
                 </div>
@@ -140,10 +147,10 @@ const ProductCard = ({ product, index = 0 }) => {
 
                 <div className="flex items-center justify-between pt-1">
                     <p className="text-xl font-bold text-neutral-900 dark:text-white">
-                        {product.price.toLocaleString()} EGP
+                        {Number(product.price).toLocaleString()} EGP
                     </p>
 
-                    {product.rating && (
+                    {Number(product.rating) > 0 && (
                         <div className="flex items-center gap-1">
                             <span className="text-amber-400">★</span>
                             <span className="text-sm text-neutral-500 dark:text-neutral-400">{product.rating}</span>
@@ -153,18 +160,31 @@ const ProductCard = ({ product, index = 0 }) => {
             </Link>
 
             {user?.role === 'admin' && (
-                <div className="pt-3">
-                    <button
-                        type="button"
-                        onClick={handleDelete}
-                        disabled={isDeleting}
-                        className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-60"
-                    >
-                        <Trash2 className="w-4 h-4" />
-                        {isDeleting ? 'Deleting...' : 'Delete Product'}
-                    </button>
+                <div className="pt-3 space-y-2">
+                    <div className="grid grid-cols-2 gap-2">
+                        <button
+                            type="button"
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsEditing(true); }}
+                            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold border border-brand-400/40 text-brand-500 hover:bg-brand-50 transition"
+                        >
+                            <Pencil className="w-4 h-4" />
+                            Edit
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleDelete}
+                            disabled={isDeleting}
+                            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-60"
+                        >
+                            <Trash2 className="w-4 h-4" />
+                            {isDeleting ? 'Deleting...' : 'Delete'}
+                        </button>
+                    </div>
+                    {deleteError && <p role="alert" className="text-xs text-red-500">{deleteError}</p>}
                 </div>
             )}
+
+            {isEditing && <EditProductModal product={product} onClose={() => setIsEditing(false)} />}
         </div>
     );
 };

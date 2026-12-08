@@ -15,6 +15,7 @@ const userRoutes = require('./src/routes/userRoutes');
 const categoryRoutes = require('./src/routes/categoryRoutes');
 const settingsRoutes = require('./src/routes/settingsRoutes');
 const messageRoutes = require('./src/routes/messageRoutes');
+const assistantRoutes = require('./src/routes/assistantRoutes');
 
 const app = express();
 
@@ -53,6 +54,7 @@ app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api/assistant', assistantRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/users', userRoutes);
@@ -78,7 +80,11 @@ if (env.NODE_ENV === 'production') {
 // Error handler (multer errors, CORS rejections, etc.)
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
-    const status = err.status || (err.message && err.message.includes('Only images') ? 400 : 500);
+    let status = err.status || (err.message && err.message.includes('Only images') ? 400 : 500);
+    if (err.code === 'LIMIT_FILE_SIZE') {
+        status = 400;
+        err.message = 'Image is too large (max 5 MB)';
+    }
     res.status(status).json({ error: err.message || 'Server error' });
 });
 

@@ -4,7 +4,7 @@ import { Shield, Truck, Cpu, GraduationCap, ArrowRight, Terminal } from 'lucide-
 import ProductCard from '../components/ProductCard';
 
 const features = [
-    { icon: Cpu, title: 'Pentest-Grade Hardware', desc: 'Flipper Zero, NRF modules and RF test tools' },
+    { icon: Cpu, title: 'Pentest-Grade Hardware', desc: 'Dual-RF multi-tools, field kits and RF test modules' },
     { icon: Shield, title: 'Secure Checkout', desc: 'Protected accounts and order tracking' },
     { icon: Truck, title: 'Delivery Across Egypt', desc: 'Free shipping on orders over 500 EGP' },
     { icon: GraduationCap, title: 'Built for Learners', desc: 'Kits and tools for students and hobbyists' },
@@ -48,8 +48,8 @@ const Home = () => {
                             <span className="font-mono-tech text-brand-400 glow-text cursor-blink">T00ls</span>
                         </h1>
                         <p className="text-lg text-neutral-300 max-w-xl mx-auto lg:mx-0">
-                            Cybersecurity hardware for students, researchers and pentesters: Flipper Zero,
-                            NRF modules, RF test gear and everything you need to learn hands-on.
+                            Cybersecurity hardware for students, researchers and pentesters: the Abs0lut 0.1
+                            Dual-RF multi-tool, the CYD field kit, RF test modules and everything you need to learn hands-on.
                         </p>
                         <div className="flex flex-wrap gap-4 justify-center lg:justify-start pt-2">
                             <Link to="/shop" className="btn-brand inline-flex items-center gap-2">
@@ -67,9 +67,11 @@ const Home = () => {
                     <div className="relative hidden lg:flex justify-center">
                         <div className="absolute inset-0 rounded-full bg-brand-400/10 blur-3xl" />
                         <img
-                            src="/catalog/flipper-zero-nrf.svg"
-                            alt="Flipper Zero with NRF module"
-                            className="relative w-[320px] rounded-3xl border border-brand-400/30 shadow-2xl shadow-brand-500/20 animate-float"
+                            src="/catalog/photos/abs0lut-0-1.jpg"
+                            alt="Abs0lut 0.1 Dual-RF handheld multi-tool with OLED screen and antenna"
+                            width="900"
+                            height="1200"
+                            className="relative w-[320px] aspect-[3/4] object-cover rounded-3xl border border-brand-400/30 shadow-2xl shadow-brand-500/20 animate-float"
                         />
                     </div>
                 </div>

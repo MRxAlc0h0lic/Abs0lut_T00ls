@@ -26,7 +26,7 @@ const Login = () => {
             let data = {};
             try {
                 data = await res.json();
-            } catch (parseErr) {
+            } catch {
                 const text = await res.text().catch(() => '');
                 data = text ? { error: text } : {};
             }
@@ -38,7 +38,7 @@ const Login = () => {
             } else {
                 setError(data.error || 'Invalid credentials');
             }
-        } catch (err) {
+        } catch {
             setError('Cannot reach the server. Make sure the backend is running on port 3000.');
         } finally {
             setLoading(false);

@@ -36,7 +36,7 @@ const Favorites = () => {
                 await copyToClipboard(url);
                 showMessage('success', 'Product link copied.');
             }
-        } catch (err) {
+        } catch {
             showMessage('error', 'Could not share this product.');
         }
     };
@@ -52,7 +52,7 @@ const Favorites = () => {
                 await copyToClipboard(text);
                 showMessage('success', 'Wishlist copied.');
             }
-        } catch (err) {
+        } catch {
             showMessage('error', 'Could not share wishlist.');
         }
     };

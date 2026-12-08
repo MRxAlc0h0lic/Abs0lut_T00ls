@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ShoppingCart, Heart, ArrowLeft, Minus, Plus, Share2, Check, Star, Truck, Shield, RefreshCw, Trash2 } from 'lucide-react';
+import { ShoppingCart, Heart, ArrowLeft, Minus, Plus, Share2, Check, Star, Truck, Shield, RefreshCw, Trash2, Pencil } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 import { PageLoader } from '../components/LoadingSpinner';
 import ProductCard from '../components/ProductCard';
+import ProductImage from '../components/ProductImage';
+import EditProductModal from '../components/EditProductModal';
+import { useProductUpdated, replaceProduct } from '../lib/productEvents';
 
 const ProductDetails = () => {
     const { id } = useParams();
@@ -20,7 +23,7 @@ const ProductDetails = () => {
     const [quantity, setQuantity] = useState(1);
     const [isAdded, setIsAdded] = useState(false);
     const [activeTab, setActiveTab] = useState('description');
-    const [imageLoaded, setImageLoaded] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
     const [ratingHover, setRatingHover] = useState(0);
     const [userRating, setUserRating] = useState(0);
     const [ratingMessage, setRatingMessage] = useState(null);
@@ -30,7 +33,6 @@ const ProductDetails = () => {
 
     const fetchProduct = useCallback(async () => {
         setLoading(true);
-        setImageLoaded(false);
         setUserRating(0);
         setRatingHover(0);
         setRatingMessage(null);
@@ -61,6 +63,12 @@ const ProductDetails = () => {
         fetchProduct();
         window.scrollTo(0, 0);
     }, [fetchProduct]);
+
+    // Reflect in-place edits immediately (no refetch / reload needed)
+    useProductUpdated((updated) => {
+        setProduct((prev) => (prev && prev.id === updated.id ? { ...prev, ...updated } : prev));
+        setRelatedProducts((prev) => replaceProduct(prev, updated));
+    });
 
     const handleRate = async (value) => {
         if (!user?.token) {
@@ -172,18 +180,7 @@ const ProductDetails = () => {
                 {/* Image Section */}
                 <div className="space-y-4">
                     <div className="relative aspect-[3/4] rounded-3xl overflow-hidden bg-neutral-100">
-                        {/* Skeleton */}
-                        {!imageLoaded && (
-                            <div className="absolute inset-0 skeleton" />
-                        )}
-
-                        <img
-                            src={product.image || '/placeholder.svg'}
-                            alt={product.name}
-                            onLoad={() => setImageLoaded(true)}
-                            className={`w-full h-full object-cover transition-opacity duration-500 ${imageLoaded ? 'opacity-100' : 'opacity-0'
-                                }`}
-                        />
+                        <ProductImage src={product.image} alt={`${product.name} product photo`} className="absolute inset-0" loading="eager" />
 
                         {/* Category Badge */}
                         <div className="absolute top-4 left-4">
@@ -214,6 +211,30 @@ const ProductDetails = () => {
 
                 {/* Product Info */}
                 <div className="space-y-6 lg:py-8">
+                    {user?.role === 'admin' && (
+                        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-brand-400/30 bg-brand-50 px-4 py-3">
+                            <span className="terminal-label mr-auto">admin</span>
+                            <button
+                                type="button"
+                                onClick={() => setIsEditing(true)}
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold btn-brand !py-2 !px-4"
+                            >
+                                <Pencil className="w-4 h-4" /> Edit product
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleAdminDelete}
+                                disabled={adminDeleting}
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-60"
+                            >
+                                <Trash2 className="w-4 h-4" /> {adminDeleting ? 'Deleting...' : 'Delete'}
+                            </button>
+                            {adminDeleteMessage && (
+                                <p role="alert" className="w-full text-sm text-red-500">{adminDeleteMessage.text}</p>
+                            )}
+                        </div>
+                    )}
+
                     {/* Rating */}
                     <div className="space-y-2">
                         <div className="flex items-center gap-2">
@@ -272,7 +293,7 @@ const ProductDetails = () => {
                             {product.name}
                         </h1>
                         <p className="text-4xl font-bold gradient-primary-text mt-4 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
-                            {product.price.toLocaleString()} EGP
+                            {Number(product.price).toLocaleString()} EGP
                         </p>
                     </div>
 
@@ -447,6 +468,10 @@ const ProductDetails = () => {
                     )}
                 </div>
             </div>
+
+            {isEditing && (
+                <EditProductModal product={product} onClose={() => setIsEditing(false)} />
+            )}
 
             {/* Related Products */}
             {relatedProducts.length > 0 && (

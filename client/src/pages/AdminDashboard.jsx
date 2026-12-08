@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, Package, ShoppingCart, TrendingUp, X, Pencil, Save, ImagePlus, XCircle, Trash2 } from 'lucide-react';
+import { LogOut, Package, ShoppingCart, TrendingUp, X, Pencil, Save, ImagePlus, Trash2 } from 'lucide-react';
 import AdminMessages from './AdminMessages';
+import EditProductModal from '../components/EditProductModal';
+import ProductImage from '../components/ProductImage';
+import { useProductUpdated, replaceProduct } from '../lib/productEvents';
 
 const AdminDashboard = () => {
     const { user, logout } = useAuth();
@@ -12,7 +15,7 @@ const AdminDashboard = () => {
     const [newProduct, setNewProduct] = useState({
         name: '', price: '', category: '', image: '', description: '', tags: '', stock: '', specs: ''
     });
-    const [editingId, setEditingId] = useState(null);
+    const [editingProduct, setEditingProduct] = useState(null);
     const [imageFile, setImageFile] = useState(null);
     const [imagePreview, setImagePreview] = useState('');
     const [message, setMessage] = useState(null);
@@ -28,6 +31,11 @@ const AdminDashboard = () => {
     const [socialLinks, setSocialLinks] = useState({ facebook: '', instagram: '', twitter: '' });
     const [socialLoading, setSocialLoading] = useState(false);
     const [socialMessage, setSocialMessage] = useState(null);
+
+    // In-place edits made from the modal update this list immediately
+    useProductUpdated((updated) => {
+        setStats((prev) => (prev ? { ...prev, products: replaceProduct(prev.products, updated) } : prev));
+    });
 
     const fetchStats = useCallback(async () => {
         try {
@@ -128,25 +136,6 @@ const AdminDashboard = () => {
         setNewProduct({ name: '', price: '', category: '', image: '', description: '', tags: '', stock: '', specs: '' });
         setImageFile(null);
         setImagePreview('');
-        setEditingId(null);
-    };
-
-    const handleEditProduct = (product) => {
-        setEditingId(product.id);
-        setNewProduct({
-            name: product.name || '',
-            price: product.price || '',
-            category: product.category || '',
-            image: product.image || '',
-            description: product.description || '',
-            tags: Array.isArray(product.tags) ? product.tags.join(', ') : '',
-            stock: product.stock ?? 0,
-            specs: product.specs && typeof product.specs === 'object'
-                ? Object.entries(product.specs).map(([k, v]) => `${k}: ${v}`).join('\n')
-                : ''
-        });
-        setImageFile(null);
-        setImagePreview(product.image || '');
     };
 
     const handleImageChange = (e) => {
@@ -187,8 +176,8 @@ const AdminDashboard = () => {
                 .map(t => t.trim())
                 .filter(Boolean);
 
-            const endpoint = editingId ? `/api/products/${editingId}` : '/api/products';
-            const method = editingId ? 'PATCH' : 'POST';
+            const endpoint = '/api/products';
+            const method = 'POST';
 
             let res;
             if (imageFile) {
@@ -233,7 +222,7 @@ const AdminDashboard = () => {
                 throw new Error(data.error || 'Failed to save product');
             }
 
-            setMessage({ type: 'success', text: editingId ? 'Product updated successfully.' : 'Product added successfully.' });
+            setMessage({ type: 'success', text: 'Product added successfully.' });
             resetForm();
             fetchStats();
         } catch (err) {
@@ -663,7 +652,7 @@ const AdminDashboard = () => {
                         </div>
 
                         <div className="bg-white dark:bg-neutral-900 p-6 rounded-3xl shadow-sm border border-neutral-100 sticky top-24">
-                            <h3 className="font-bold text-lg mb-4">{editingId ? 'Edit Product' : 'Add New Product'}</h3>
+                            <h3 className="font-bold text-lg mb-4">Add New Product</h3>
                             {message && (
                                 <div className={`mb-4 rounded-xl px-4 py-3 text-sm ${message.type === 'error'
                                     ? 'bg-red-50 text-red-600 border border-red-200'
@@ -760,26 +749,15 @@ const AdminDashboard = () => {
                                     value={newProduct.tags}
                                     onChange={e => setNewProduct({ ...newProduct, tags: e.target.value })}
                                 />
-                                <div className="flex gap-2">
-                                    <button
-                                        type="submit"
-                                        disabled={isSubmitting}
-                                        className="flex-1 bg-neutral-900 text-white py-2 rounded-full font-bold flex items-center justify-center gap-2 disabled:opacity-60"
-                                    >
-                                        <Save className="w-4 h-4" />
-                                        {editingId ? 'Save Changes' : 'Add Product'}
-                                    </button>
-                                    {editingId && (
-                                        <button
-                                            type="button"
-                                            onClick={resetForm}
-                                            className="px-4 py-2 rounded-full border border-neutral-200 text-neutral-600 hover:text-neutral-900 dark:text-white flex items-center gap-2"
-                                        >
-                                            <XCircle className="w-4 h-4" />
-                                            Cancel
-                                        </button>
-                                    )}
-                                </div>
+                                <button
+                                    type="submit"
+                                    disabled={isSubmitting}
+                                    className="w-full bg-neutral-900 text-white py-2 rounded-full font-bold flex items-center justify-center gap-2 disabled:opacity-60"
+                                >
+                                    <Save className="w-4 h-4" />
+                                    {isSubmitting ? 'Adding...' : 'Add Product'}
+                                </button>
+                                <p className="text-xs text-neutral-500">To change an existing product, use the pencil button in the list (or Edit on any product card). Edits apply in place.</p>
                             </form>
                         </div>
                     </div>
@@ -803,10 +781,10 @@ const AdminDashboard = () => {
                             stats.products.map(product => (
                                 <div key={product.id} className="bg-white dark:bg-neutral-900 p-4 rounded-xl shadow-sm border border-neutral-100 flex items-center justify-between">
                                     <div className="flex items-center space-x-4">
-                                        <img
-                                            src={product.image || '/placeholder.svg'}
+                                        <ProductImage
+                                            src={product.image}
                                             alt={product.name}
-                                            className="w-16 h-16 rounded-lg object-cover bg-neutral-100"
+                                            className="w-16 h-16 rounded-lg flex-shrink-0"
                                         />
                                         <div>
                                             <h4 className="font-bold">{product.name}</h4>
@@ -818,11 +796,12 @@ const AdminDashboard = () => {
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <button
-                                            onClick={() => handleEditProduct(product)}
-                                            className="text-neutral-500 hover:bg-neutral-100 p-2 rounded-full"
-                                            title="Edit"
+                                            onClick={() => setEditingProduct(product)}
+                                            className="text-brand-500 hover:bg-brand-50 px-3 py-2 rounded-full flex items-center gap-1 text-sm"
+                                            title="Edit image, title, description, price"
                                         >
                                             <Pencil className="w-4 h-4" />
+                                            Edit
                                         </button>
                                         <button
                                             onClick={() => handleDeleteProduct(product.id)}
@@ -959,6 +938,10 @@ const AdminDashboard = () => {
 
             {activeTab === 'messages' && (
                 <AdminMessages />
+            )}
+
+            {editingProduct && (
+                <EditProductModal product={editingProduct} onClose={() => setEditingProduct(null)} />
             )}
         </div>
     );

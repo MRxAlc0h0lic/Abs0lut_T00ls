@@ -24,9 +24,12 @@ const Navbar = () => {
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    useEffect(() => {
+    // Close the mobile menu whenever the route changes (adjust state during render)
+    const [menuPath, setMenuPath] = useState(location.pathname);
+    if (menuPath !== location.pathname) {
+        setMenuPath(location.pathname);
         setMobileMenuOpen(false);
-    }, [location.pathname]);
+    }
 
     const isActive = (path) => location.pathname === path;
 

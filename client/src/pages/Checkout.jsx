@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ShoppingBag, ArrowLeft, CreditCard, Truck, CheckCircle, Package } from 'lucide-react';
 
 const Checkout = () => {
     const { cart, total, clearCart } = useCart();
     const { user } = useAuth();
-    const navigate = useNavigate();
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -17,7 +16,7 @@ const Checkout = () => {
         notes: ''
     });
     const [loading, setLoading] = useState(false);
-    const [step, setStep] = useState(1);
+    const step = 1; // single-page checkout: the progress header always starts at step 1
     const [orderSuccess, setOrderSuccess] = useState(false);
     const [orderId, setOrderId] = useState(null);
 

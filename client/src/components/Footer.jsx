@@ -2,13 +2,35 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Instagram, Twitter, Facebook, MapPin, Phone, ShieldAlert } from 'lucide-react';
 
+const SOCIAL = [
+    { key: 'instagram', icon: Instagram, label: 'Instagram' },
+    { key: 'twitter', icon: Twitter, label: 'Twitter' },
+    { key: 'facebook', icon: Facebook, label: 'Facebook' },
+];
+
+const normalizeUrl = (value) => {
+    if (!value) return '';
+    const trimmed = String(value).trim();
+    if (!trimmed) return '';
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
+    return `https://${trimmed}`;
+};
+
+const loadSocialLinks = async () => {
+    const res = await fetch('/api/settings/social-links');
+    const data = await res.json();
+    return SOCIAL
+        .map((link) => ({ ...link, href: normalizeUrl(data[link.key]) }))
+        .filter((link) => link.href);
+};
+
 const Footer = () => {
     const footerLinks = {
         shop: [
             { label: 'All Products', to: '/shop' },
             { label: 'New Arrivals', to: '/shop?sort=newest' },
             { label: 'Multi-Tools', to: '/shop?category=multi-tools' },
-            { label: 'Expansion Modules', to: '/shop?category=expansion%20modules' },
+            { label: 'Audio & Privacy', to: '/shop?category=audio%20%26%20privacy' },
         ],
         support: [
             { label: 'Contact Us', to: '/chat' },
@@ -20,35 +42,19 @@ const Footer = () => {
 
     const [socialLinks, setSocialLinks] = useState([]);
 
-    const fetchSocialLinks = async () => {
-        try {
-            const res = await fetch('/api/settings/social-links');
-            const data = await res.json();
-            const normalizeUrl = (value) => {
-                if (!value) return '';
-                const trimmed = String(value).trim();
-                if (!trimmed) return '';
-                if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
-                return `https://${trimmed}`;
-            };
-            const links = [
-                { key: 'instagram', icon: Instagram, label: 'Instagram' },
-                { key: 'twitter', icon: Twitter, label: 'Twitter' },
-                { key: 'facebook', icon: Facebook, label: 'Facebook' },
-            ]
-                .map((link) => ({ ...link, href: normalizeUrl(data[link.key]) }))
-                .filter((link) => link.href);
-            setSocialLinks(links);
-        } catch (err) {
-            console.error(err);
-        }
-    };
-
     useEffect(() => {
+        let alive = true;
+        const fetchSocialLinks = () =>
+            loadSocialLinks()
+                .then((links) => { if (alive) setSocialLinks(links); })
+                .catch((err) => console.error(err));
         fetchSocialLinks();
         const handleUpdate = () => fetchSocialLinks();
         window.addEventListener('social-links-updated', handleUpdate);
-        return () => window.removeEventListener('social-links-updated', handleUpdate);
+        return () => {
+            alive = false;
+            window.removeEventListener('social-links-updated', handleUpdate);
+        };
     }, []);
 
     return (
@@ -65,7 +71,7 @@ const Footer = () => {
                         </Link>
                         <p className="text-neutral-400 text-sm leading-relaxed">
                             Cybersecurity hardware and pentesting gear for students, researchers and hobbyists.
-                            Flipper Zero, NRF modules and RF test tools, delivered across Egypt.
+                            Dual-RF multi-tools, field kits and RF test modules, delivered across Egypt.
                         </p>
                         {socialLinks.length > 0 && (
                             <div className="flex gap-3">
