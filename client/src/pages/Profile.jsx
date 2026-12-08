@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ShoppingBag, User, LogOut, Heart } from 'lucide-react';
 import { Camera, Package, CheckCircle, Clock, XCircle, Lock, Mail, Phone, Calendar, Edit3, Save, X } from 'lucide-react';
+import { apiFetch, assetUrl } from '../lib/api';
 
 const Profile = () => {
     const { user, login, logout } = useAuth();
@@ -28,7 +29,7 @@ const Profile = () => {
 
     const fetchProfile = async () => {
         try {
-            const res = await fetch('/api/users/profile', {
+            const res = await apiFetch('/api/users/profile', {
                 headers: { 'Authorization': `Bearer ${user.token}` }
             });
             const data = await res.json();
@@ -51,7 +52,7 @@ const Profile = () => {
     };
     const fetchOrders = async () => {
         try {
-            const res = await fetch('/api/orders/my', {
+            const res = await apiFetch('/api/orders/my', {
                 headers: { 'Authorization': `Bearer ${user.token}` }
             });
             const data = await res.json();
@@ -78,7 +79,7 @@ const Profile = () => {
         try {
             const formData = new FormData();
             formData.append('image', file);
-            const res = await fetch('/api/users/profile', {
+            const res = await apiFetch('/api/users/profile', {
                 method: 'PUT',
                 headers: { 'Authorization': `Bearer ${user.token}` },
                 body: formData
@@ -101,7 +102,7 @@ const Profile = () => {
         setEditMessage(null);
         setEditLoading(true);
         try {
-            const res = await fetch('/api/users/profile', {
+            const res = await apiFetch('/api/users/profile', {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -144,7 +145,7 @@ const Profile = () => {
         }
         setPasswordLoading(true);
         try {
-            const res = await fetch('/api/users/change-password', {
+            const res = await apiFetch('/api/users/change-password', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -188,7 +189,7 @@ const Profile = () => {
                         <div className="w-24 h-24 rounded-full bg-neutral-100 overflow-hidden flex items-center justify-center">
                             {profile.profile_image ? (
                                 <img
-                                    src={profile.profile_image}
+                                    src={assetUrl(profile.profile_image)}
                                     alt={profile.username}
                                     className="w-full h-full object-cover"
                                 />

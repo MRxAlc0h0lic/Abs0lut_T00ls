@@ -5,6 +5,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useTheme } from '../context/ThemeContext';
+import { publicUrl } from '../lib/api';
 
 const iconBtn =
     'relative p-2 rounded-lg text-neutral-600 dark:text-neutral-300 hover:text-brand-500 dark:hover:text-brand-400 hover:bg-neutral-100 dark:hover:bg-brand-400/10 transition-all';
@@ -50,7 +51,7 @@ const Navbar = () => {
             <div className="container mx-auto px-4 h-16 flex items-center justify-between">
                 {/* Logo */}
                 <Link to="/" className="flex items-center gap-2.5" aria-label="Abs0lut T00ls home">
-                    <img src="/logo.svg" alt="" className="h-9 w-9" />
+                    <img src={publicUrl('logo.svg')} alt="" className="h-9 w-9" />
                     <span className="font-mono-tech text-xl md:text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
                         Abs0lut<span className="text-brand-500 dark:text-brand-400"> T00ls</span>
                     </span>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { assetUrl, publicUrl } from '../lib/api';
 
-const PLACEHOLDER_IMAGE = '/placeholder.svg';
+const PLACEHOLDER_IMAGE = publicUrl('placeholder.svg');
 
 const Picture = ({ src, alt, className, imgClassName, fit, ...rest }) => {
     const [failed, setFailed] = useState(false);
@@ -36,7 +37,7 @@ const Picture = ({ src, alt, className, imgClassName, fit, ...rest }) => {
 // missing or the URL is broken (never an empty box or a broken-image icon).
 // Keyed by src, so an in-place image edit resets the loading/fallback state.
 const ProductImage = ({ src, alt = '', className = '', imgClassName = '', fit = 'cover', ...rest }) => {
-    const wanted = src || PLACEHOLDER_IMAGE;
+    const wanted = assetUrl(src) || PLACEHOLDER_IMAGE;
     return <Picture key={wanted} src={wanted} alt={alt} className={className} imgClassName={imgClassName} fit={fit} {...rest} />;
 };
 

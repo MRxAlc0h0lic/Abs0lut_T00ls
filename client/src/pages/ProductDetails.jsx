@@ -9,6 +9,7 @@ import ProductCard from '../components/ProductCard';
 import ProductImage from '../components/ProductImage';
 import EditProductModal from '../components/EditProductModal';
 import { useProductUpdated, replaceProduct } from '../lib/productEvents';
+import { apiFetch } from '../lib/api';
 
 const ProductDetails = () => {
     const { id } = useParams();
@@ -37,7 +38,7 @@ const ProductDetails = () => {
         setRatingHover(0);
         setRatingMessage(null);
         try {
-            const res = await fetch(`/api/products/${id}`);
+            const res = await apiFetch(`/api/products/${id}`);
             if (!res.ok) {
                 setProduct(null);
                 setRelatedProducts([]);
@@ -46,7 +47,7 @@ const ProductDetails = () => {
             const found = await res.json();
             setProduct(found);
 
-            const relatedRes = await fetch(`/api/products?category=${encodeURIComponent(found.category)}&sort=newest`);
+            const relatedRes = await apiFetch(`/api/products?category=${encodeURIComponent(found.category)}&sort=newest`);
             const relatedData = await relatedRes.json();
             const related = Array.isArray(relatedData)
                 ? relatedData.filter(p => p.id !== found.id).slice(0, 4)
@@ -79,7 +80,7 @@ const ProductDetails = () => {
         setRatingSubmitting(true);
         setRatingMessage(null);
         try {
-            const res = await fetch(`/api/products/${id}/rating`, {
+            const res = await apiFetch(`/api/products/${id}/rating`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -116,7 +117,7 @@ const ProductDetails = () => {
         setAdminDeleting(true);
         setAdminDeleteMessage(null);
         try {
-            const res = await fetch(`/api/products/${product.id}`, {
+            const res = await apiFetch(`/api/products/${product.id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${user.token}` }
             });

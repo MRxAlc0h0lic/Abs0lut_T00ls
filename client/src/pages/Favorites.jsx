@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Heart, ArrowRight, Share2, ShoppingBag, X } from 'lucide-react';
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
+import { assetUrl, publicUrl } from '../lib/api';
 
 const Favorites = () => {
     const { wishlist, clearWishlist, removeFromWishlist } = useWishlist();
@@ -28,7 +29,7 @@ const Favorites = () => {
     };
 
     const handleShareProduct = async (product) => {
-        const url = `${window.location.origin}/product/${product.id}`;
+        const url = `${window.location.origin}${publicUrl('product/')}${product.id}`;
         try {
             if (navigator.share) {
                 await navigator.share({ title: product.name, url });
@@ -43,7 +44,7 @@ const Favorites = () => {
 
     const handleShareWishlist = async () => {
         if (!wishlist.length) return;
-        const lines = wishlist.map(p => `${p.name}: ${window.location.origin}/product/${p.id}`);
+        const lines = wishlist.map(p => `${p.name}: ${window.location.origin}${publicUrl('product/')}${p.id}`);
         const text = lines.join('\n');
         try {
             if (navigator.share) {
@@ -119,7 +120,7 @@ const Favorites = () => {
                     <div key={product.id} className="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-100 overflow-hidden shadow-sm">
                         <Link to={`/product/${product.id}`} className="block relative aspect-[3/4] bg-neutral-100">
                             <img
-                                src={product.image || '/placeholder.svg'}
+                                src={assetUrl(product.image || '/placeholder.svg')}
                                 alt={product.name}
                                 className="w-full h-full object-cover"
                             />

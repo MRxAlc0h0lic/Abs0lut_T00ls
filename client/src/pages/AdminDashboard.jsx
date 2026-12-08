@@ -6,6 +6,7 @@ import AdminMessages from './AdminMessages';
 import EditProductModal from '../components/EditProductModal';
 import ProductImage from '../components/ProductImage';
 import { useProductUpdated, replaceProduct } from '../lib/productEvents';
+import { apiFetch, assetUrl } from '../lib/api';
 
 const AdminDashboard = () => {
     const { user, logout } = useAuth();
@@ -39,7 +40,7 @@ const AdminDashboard = () => {
 
     const fetchStats = useCallback(async () => {
         try {
-            const res = await fetch('/api/admin/stats', {
+            const res = await apiFetch('/api/admin/stats', {
                 headers: { 'Authorization': `Bearer ${user.token}` }
             });
             if (!res.ok) throw new Error('Failed to load stats');
@@ -54,7 +55,7 @@ const AdminDashboard = () => {
         if (!user?.token) return;
         setUsersLoading(true);
         try {
-            const res = await fetch('/api/admin/users', {
+            const res = await apiFetch('/api/admin/users', {
                 headers: { 'Authorization': `Bearer ${user.token}` }
             });
             const data = await res.json();
@@ -70,7 +71,7 @@ const AdminDashboard = () => {
         if (!user?.token) return;
         setSocialLoading(true);
         try {
-            const res = await fetch('/api/admin/social-links', {
+            const res = await apiFetch('/api/admin/social-links', {
                 headers: { 'Authorization': `Bearer ${user.token}` }
             });
             const data = await res.json();
@@ -88,7 +89,7 @@ const AdminDashboard = () => {
 
     const fetchCategories = useCallback(async () => {
         try {
-            const res = await fetch('/api/categories');
+            const res = await apiFetch('/api/categories');
             const data = await res.json();
             setCategories(Array.isArray(data) ? data : []);
         } catch (err) {
@@ -190,7 +191,7 @@ const AdminDashboard = () => {
                 if (newProduct.stock !== '') formData.append('stock', newProduct.stock);
                 if (newProduct.specs.trim()) formData.append('specs', newProduct.specs);
                 formData.append('image', imageFile);
-                res = await fetch(endpoint, {
+                res = await apiFetch(endpoint, {
                     method,
                     headers: { 'Authorization': `Bearer ${user.token}` },
                     body: formData
@@ -207,7 +208,7 @@ const AdminDashboard = () => {
                 };
                 if (newProduct.image) payload.image = newProduct.image;
 
-                res = await fetch(endpoint, {
+                res = await apiFetch(endpoint, {
                     method,
                     headers: {
                         'Content-Type': 'application/json',
@@ -248,13 +249,13 @@ const AdminDashboard = () => {
                 const formData = new FormData();
                 formData.append('name', name);
                 formData.append('image', categoryImageFile);
-                res = await fetch('/api/categories', {
+                res = await apiFetch('/api/categories', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${user.token}` },
                     body: formData
                 });
             } else {
-                res = await fetch('/api/categories', {
+                res = await apiFetch('/api/categories', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -286,7 +287,7 @@ const AdminDashboard = () => {
     const handleDeleteCategory = async (id) => {
         if (!confirm('Delete this category?')) return;
         try {
-            const res = await fetch(`/api/categories/${id}`, {
+            const res = await apiFetch(`/api/categories/${id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${user.token}` }
             });
@@ -306,7 +307,7 @@ const AdminDashboard = () => {
         if (!confirm('Delete this user account?')) return;
         setUserMessage(null);
         try {
-            const res = await fetch(`/api/admin/users/${id}`, {
+            const res = await apiFetch(`/api/admin/users/${id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${user.token}` }
             });
@@ -326,7 +327,7 @@ const AdminDashboard = () => {
     const handleUpdateUserRole = async (id, role) => {
         setUserMessage(null);
         try {
-            const res = await fetch(`/api/admin/users/${id}/role`, {
+            const res = await apiFetch(`/api/admin/users/${id}/role`, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
@@ -351,7 +352,7 @@ const AdminDashboard = () => {
         setSocialMessage(null);
         setSocialLoading(true);
         try {
-            const res = await fetch('/api/admin/social-links', {
+            const res = await apiFetch('/api/admin/social-links', {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -376,7 +377,7 @@ const AdminDashboard = () => {
     const handleDeleteProduct = async (id) => {
         if (!confirm('Are you sure you want to delete this product?')) return;
         try {
-            const res = await fetch(`/api/products/${id}`, {
+            const res = await apiFetch(`/api/products/${id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${user.token}` }
             });
@@ -395,7 +396,7 @@ const AdminDashboard = () => {
     const handleDeleteAllProducts = async () => {
         if (!confirm('This will permanently delete all products. Continue?')) return;
         try {
-            const res = await fetch('/api/products', {
+            const res = await apiFetch('/api/products', {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${user.token}` }
             });
@@ -414,7 +415,7 @@ const AdminDashboard = () => {
 
     const handleUpdateStatus = async (id, status) => {
         try {
-            const res = await fetch(`/api/orders/${id}/status`, {
+            const res = await apiFetch(`/api/orders/${id}/status`, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
@@ -435,7 +436,7 @@ const AdminDashboard = () => {
     const handleDeleteOrder = async (id) => {
         if (!confirm('Are you sure you want to delete this order?')) return;
         try {
-            const res = await fetch(`/api/orders/${id}`, {
+            const res = await apiFetch(`/api/orders/${id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${user.token}` }
             });
@@ -610,7 +611,7 @@ const AdminDashboard = () => {
                                             <input type="file" accept="image/*" className="hidden" onChange={handleCategoryImageChange} />
                                         </label>
                                         {categoryImagePreview && (
-                                            <img src={categoryImagePreview} alt="Category preview" className="w-12 h-12 rounded-lg object-cover border" />
+                                            <img src={assetUrl(categoryImagePreview)} alt="Category preview" className="w-12 h-12 rounded-lg object-cover border" />
                                         )}
                                     </div>
                                 </div>
@@ -631,7 +632,7 @@ const AdminDashboard = () => {
                                             <div key={cat.id} className="flex items-center justify-between gap-2 rounded-xl border border-neutral-100 px-3 py-2">
                                                 <div className="flex items-center gap-2">
                                                     {cat.image ? (
-                                                        <img src={cat.image} alt={cat.name} className="w-8 h-8 rounded-lg object-cover" />
+                                                        <img src={assetUrl(cat.image)} alt={cat.name} className="w-8 h-8 rounded-lg object-cover" />
                                                     ) : (
                                                         <div className="w-8 h-8 rounded-lg bg-neutral-100" />
                                                     )}
@@ -724,7 +725,7 @@ const AdminDashboard = () => {
                                             <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
                                         </label>
                                         {imagePreview && (
-                                            <img src={imagePreview} alt="Preview" className="w-14 h-14 rounded-lg object-cover border" />
+                                            <img src={assetUrl(imagePreview)} alt="Preview" className="w-14 h-14 rounded-lg object-cover border" />
                                         )}
                                     </div>
                                 </div>
@@ -782,7 +783,7 @@ const AdminDashboard = () => {
                                 <div key={product.id} className="bg-white dark:bg-neutral-900 p-4 rounded-xl shadow-sm border border-neutral-100 flex items-center justify-between">
                                     <div className="flex items-center space-x-4">
                                         <ProductImage
-                                            src={product.image}
+                                            src={assetUrl(product.image)}
                                             alt={product.name}
                                             className="w-16 h-16 rounded-lg flex-shrink-0"
                                         />

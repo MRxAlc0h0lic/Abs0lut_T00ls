@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, ArrowRight, Sparkles, Lock } from 'lucide-react';
+import { apiFetch } from '../lib/api';
 
 const ResetPassword = () => {
     const location = useLocation();
@@ -33,7 +34,7 @@ const ResetPassword = () => {
 
         setLoading(true);
         try {
-            const res = await fetch('/api/users/reset-password', {
+            const res = await apiFetch('/api/users/reset-password', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ token, password })

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Shield, Truck, Cpu, GraduationCap, ArrowRight, Terminal } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
+import { apiFetch, assetUrl } from '../lib/api';
 
 const features = [
     { icon: Cpu, title: 'Pentest-Grade Hardware', desc: 'Dual-RF multi-tools, field kits and RF test modules' },
@@ -17,14 +18,14 @@ const Home = () => {
     useEffect(() => {
         const load = async () => {
             try {
-                const res = await fetch('/api/products?sort=newest');
+                const res = await apiFetch('/api/products?sort=newest');
                 const data = await res.json();
                 setFeaturedProducts(Array.isArray(data) ? data.slice(0, 4) : []);
             } catch (err) {
                 console.error('Error fetching products:', err);
             }
             try {
-                const res = await fetch('/api/categories');
+                const res = await apiFetch('/api/categories');
                 const data = await res.json();
                 setCategories(Array.isArray(data) ? data : []);
             } catch (err) {
@@ -67,7 +68,7 @@ const Home = () => {
                     <div className="relative hidden lg:flex justify-center">
                         <div className="absolute inset-0 rounded-full bg-brand-400/10 blur-3xl" />
                         <img
-                            src="/catalog/photos/abs0lut-0-1.jpg"
+                            src={assetUrl('/catalog/photos/abs0lut-0-1.jpg')}
                             alt="Abs0lut 0.1 Dual-RF handheld multi-tool with OLED screen and antenna"
                             width="900"
                             height="1200"
@@ -133,7 +134,7 @@ const Home = () => {
                                 style={{ animationDelay: `${i * 0.1}s` }}
                             >
                                 <img
-                                    src={category.image || '/placeholder.svg'}
+                                    src={assetUrl(category.image || '/placeholder.svg')}
                                     alt={category.name}
                                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                                 />

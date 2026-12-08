@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Eye, EyeOff, UserPlus, Sparkles, ArrowRight, Check, X } from 'lucide-react';
+import { apiFetch } from '../lib/api';
 
 const Register = () => {
     const [formData, setFormData] = useState({
@@ -46,7 +47,7 @@ const Register = () => {
         setLoading(true);
 
         try {
-            const res = await fetch('/api/users/register', {
+            const res = await apiFetch('/api/users/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

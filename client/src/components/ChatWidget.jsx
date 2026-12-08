@@ -2,9 +2,11 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Bot, X, Send, RotateCcw, Languages } from 'lucide-react';
 import ProductImage from './ProductImage';
+import { apiFetch } from '../lib/api';
 
 // Storefront assistant. All answers come from POST /api/assistant/chat, which runs on our
 // own server against the live catalog: no API keys or third-party calls from the browser.
+// (On the static GitHub Pages build the same assistant code runs in the browser; see lib/staticApi.js.)
 
 const STORAGE_KEY = 'abs0lut-assistant-v1';
 const MAX_LEN = 500;
@@ -115,7 +117,7 @@ const ChatWidget = () => {
 
     const loadWelcome = useCallback(async (welcomeLang) => {
         try {
-            const res = await fetch(`/api/assistant/welcome?lang=${welcomeLang}`);
+            const res = await apiFetch(`/api/assistant/welcome?lang=${welcomeLang}`);
             if (!res.ok) throw new Error('welcome failed');
             const data = await res.json();
             setMessages([{ id: makeId(), role: 'bot', ...data }]);
@@ -163,7 +165,7 @@ const ChatWidget = () => {
         setInput('');
         setPending(true);
         try {
-            const res = await fetch('/api/assistant/chat', {
+            const res = await apiFetch('/api/assistant/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ message: text, lang, context })

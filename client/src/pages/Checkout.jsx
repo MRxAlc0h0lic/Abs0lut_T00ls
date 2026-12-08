@@ -3,6 +3,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import { ShoppingBag, ArrowLeft, CreditCard, Truck, CheckCircle, Package } from 'lucide-react';
+import { apiFetch, assetUrl } from '../lib/api';
 
 const Checkout = () => {
     const { cart, total, clearCart } = useCart();
@@ -50,7 +51,7 @@ const Checkout = () => {
                 user_id: user ? user.id : null
             };
 
-            const res = await fetch('/api/orders', {
+            const res = await apiFetch('/api/orders', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -254,7 +255,7 @@ const Checkout = () => {
                             {cart.map(item => (
                                 <div key={item.id} className="flex gap-3">
                                     <div className="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-neutral-100">
-                                        <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                                        <img src={assetUrl(item.image)} alt={item.name} className="w-full h-full object-cover" />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="text-sm font-medium text-neutral-900 dark:text-white truncate">{item.name}</p>

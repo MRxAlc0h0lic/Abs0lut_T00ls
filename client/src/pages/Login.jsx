@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import { Eye, EyeOff, LogIn, Sparkles, ArrowRight } from 'lucide-react';
+import { apiFetch } from '../lib/api';
 
 const Login = () => {
     const [formData, setFormData] = useState({ username: '', password: '' });
@@ -17,7 +18,7 @@ const Login = () => {
         setLoading(true);
 
         try {
-            const res = await fetch('/api/users/login', {
+            const res = await apiFetch('/api/users/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData)

@@ -5,6 +5,7 @@ import ProductCard from '../components/ProductCard';
 import { ProductGridSkeleton } from '../components/LoadingSpinner';
 import ProductImage from '../components/ProductImage';
 import { useProductUpdated, replaceProduct } from '../lib/productEvents';
+import { apiFetch } from '../lib/api';
 
 const Shop = () => {
     const [products, setProducts] = useState([]);
@@ -44,7 +45,7 @@ const Shop = () => {
 
     const fetchCategories = async () => {
         try {
-            const res = await fetch('/api/categories');
+            const res = await apiFetch('/api/categories');
             const data = await res.json();
             const names = Array.isArray(data) ? data.map(cat => cat.name) : [];
             setCategories(['all', ...names]);
@@ -61,7 +62,7 @@ const Shop = () => {
                 search,
                 sort
             }).toString();
-            const res = await fetch(`/api/products?${query}`);
+            const res = await apiFetch(`/api/products?${query}`);
             const data = await res.json();
             setProducts(data);
         } catch (err) {

@@ -3,6 +3,27 @@
 Cybersecurity and hardware pentesting gear e-commerce platform (Dual-RF multi-tools, field testing kits, RF test modules).
 Full-stack project: **Express + SQLite** backend, **React + Vite + Tailwind** frontend.
 
+**Live storefront (static preview):** https://mrxalc0h0lic.github.io/Abs0lut_T00ls/
+
+## GitHub Pages vs. the full app
+
+GitHub Pages only hosts static files, so it serves the built frontend (`client/dist`), not the
+Express + SQLite server. `.github/workflows/deploy-pages.yml` builds and deploys it on every push to
+`main` (repository *Settings → Pages → Source* must be **GitHub Actions**).
+
+| On GitHub Pages | Needs `server/` (locally or on a Node host) |
+|---|---|
+| Home, shop, search, category filters, product pages, photos, prices | Sign-in / registration, profile |
+| Cart and wishlist (saved in the browser) | Checkout and orders |
+| Storefront assistant (English + Arabic, runs in the browser) | Ratings, customer messages |
+| | Admin dashboard and product editing |
+
+The Pages build (`GITHUB_PAGES=true npm run build` in `client/`) uses the base path
+`/Abs0lut_T00ls/` and a read-only catalog generated from `server/src/config/seedData.js`
+(public fields only). Server-only actions show a short "needs the store server" message.
+To connect the Pages site to a hosted API instead, set a repository variable `VITE_API_BASE_URL`
+(for example `https://api.example.com`) and add the Pages origin to that server's `CORS_ORIGINS`.
+
 ## Quick start
 
 ```bash
@@ -82,7 +103,9 @@ npm test              # assistant test suite (English + Arabic cases)
 # To start from a clean catalog: stop the server, delete server/data/abs0lut_tools.db, start again.
 
 cd client
-npm run build         # production build to client/dist
+npm run lint
+npm run build         # production build to client/dist (served by Express in production)
+GITHUB_PAGES=true npm run build   # the GitHub Pages variant (what the workflow runs)
 ```
 
 Production: build the client, then run the server with `NODE_ENV=production npm start`

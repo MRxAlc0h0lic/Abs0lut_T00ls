@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Instagram, Twitter, Facebook, MapPin, Phone, ShieldAlert } from 'lucide-react';
+import { apiFetch, publicUrl } from '../lib/api';
 
 const SOCIAL = [
     { key: 'instagram', icon: Instagram, label: 'Instagram' },
@@ -17,7 +18,7 @@ const normalizeUrl = (value) => {
 };
 
 const loadSocialLinks = async () => {
-    const res = await fetch('/api/settings/social-links');
+    const res = await apiFetch('/api/settings/social-links');
     const data = await res.json();
     return SOCIAL
         .map((link) => ({ ...link, href: normalizeUrl(data[link.key]) }))
@@ -64,7 +65,7 @@ const Footer = () => {
                     {/* Brand Column */}
                     <div className="space-y-6">
                         <Link to="/" className="inline-flex items-center gap-2.5">
-                            <img src="/logo.svg" alt="" className="h-9 w-9" />
+                            <img src={publicUrl('logo.svg')} alt="" className="h-9 w-9" />
                             <span className="font-mono-tech text-2xl font-bold tracking-tight">
                                 Abs0lut<span className="text-brand-400"> T00ls</span>
                             </span>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Send, User, ImagePlus } from 'lucide-react';
+import { apiFetch, assetUrl } from '../lib/api';
 
 const Chat = () => {
     const { user } = useAuth();
@@ -15,7 +16,7 @@ const Chat = () => {
 
     const fetchConversation = async () => {
         try {
-            const res = await fetch('/api/messages/with-admin', {
+            const res = await apiFetch('/api/messages/with-admin', {
                 headers: { 'Authorization': `Bearer ${user.token}` }
             });
             const data = await res.json();
@@ -51,13 +52,13 @@ const Chat = () => {
                 const formData = new FormData();
                 if (body) formData.append('body', body);
                 formData.append('image', imageFile);
-                res = await fetch('/api/messages/to-admin', {
+                res = await apiFetch('/api/messages/to-admin', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${user.token}` },
                     body: formData
                 });
             } else {
-                res = await fetch('/api/messages/to-admin', {
+                res = await apiFetch('/api/messages/to-admin', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -116,7 +117,7 @@ const Chat = () => {
                                         {msg.body && <p className="whitespace-pre-wrap">{msg.body}</p>}
                                         {msg.image && (
                                             <img
-                                                src={msg.image}
+                                                src={assetUrl(msg.image)}
                                                 alt="Attachment"
                                                 className="mt-2 rounded-xl max-h-60 object-cover"
                                             />
@@ -163,7 +164,7 @@ const Chat = () => {
                 </form>
                 {imagePreview && (
                     <div className="mt-3 flex items-center gap-3">
-                        <img src={imagePreview} alt="Preview" className="w-20 h-20 object-cover rounded-xl border" />
+                        <img src={assetUrl(imagePreview)} alt="Preview" className="w-20 h-20 object-cover rounded-xl border" />
                         <button
                             type="button"
                             onClick={() => {

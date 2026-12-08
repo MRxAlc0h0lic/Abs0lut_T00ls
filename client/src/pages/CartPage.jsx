@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, Sparkles, Truck } from 'lucide-react';
+import { assetUrl } from '../lib/api';
 
 const CartPage = () => {
     const { cart, removeFromCart, updateQuantity, total, count } = useCart();
@@ -56,7 +57,7 @@ const CartPage = () => {
                             {/* Image */}
                             <div className="w-24 h-24 md:w-32 md:h-32 rounded-xl overflow-hidden flex-shrink-0 image-zoom">
                                 <img
-                                    src={item.image}
+                                    src={assetUrl(item.image)}
                                     alt={item.name}
                                     className="w-full h-full object-cover"
                                 />

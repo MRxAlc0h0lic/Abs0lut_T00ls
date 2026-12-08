@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useProductUpdated } from '../lib/productEvents';
 import ProductImage from './ProductImage';
 import EditProductModal from './EditProductModal';
+import { apiFetch } from '../lib/api';
 
 const ProductCard = ({ product: productProp, index = 0 }) => {
     // Latest in-place edit of this product (if any) wins over the list data we were given.
@@ -49,7 +50,7 @@ const ProductCard = ({ product: productProp, index = 0 }) => {
         setIsDeleting(true);
         setDeleteError(null);
         try {
-            const res = await fetch(`/api/products/${product.id}`, {
+            const res = await apiFetch(`/api/products/${product.id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${user.token}` }
             });

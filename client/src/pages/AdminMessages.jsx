@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Send, Users, ImagePlus } from 'lucide-react';
+import { apiFetch, assetUrl } from '../lib/api';
 
 const AdminMessages = () => {
     const { user } = useAuth();
@@ -17,7 +18,7 @@ const AdminMessages = () => {
     const fetchUsers = async () => {
         setLoadingUsers(true);
         try {
-            const res = await fetch('/api/admin/users', {
+            const res = await apiFetch('/api/admin/users', {
                 headers: { 'Authorization': `Bearer ${user.token}` }
             });
             const data = await res.json();
@@ -33,7 +34,7 @@ const AdminMessages = () => {
         if (!userId) return;
         setLoadingMessages(true);
         try {
-            const res = await fetch(`/api/messages/with-user/${userId}`, {
+            const res = await apiFetch(`/api/messages/with-user/${userId}`, {
                 headers: { 'Authorization': `Bearer ${user.token}` }
             });
             const data = await res.json();
@@ -75,13 +76,13 @@ const AdminMessages = () => {
                 const formData = new FormData();
                 if (body) formData.append('body', body);
                 formData.append('image', imageFile);
-                res = await fetch(`/api/messages/to-user/${selectedUserId}`, {
+                res = await apiFetch(`/api/messages/to-user/${selectedUserId}`, {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${user.token}` },
                     body: formData
                 });
             } else {
-                res = await fetch(`/api/messages/to-user/${selectedUserId}`, {
+                res = await apiFetch(`/api/messages/to-user/${selectedUserId}`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -149,7 +150,7 @@ const AdminMessages = () => {
                                                 {msg.body && <p className="whitespace-pre-wrap">{msg.body}</p>}
                                                 {msg.image && (
                                                     <img
-                                                        src={msg.image}
+                                                        src={assetUrl(msg.image)}
                                                         alt="Attachment"
                                                         className="mt-2 rounded-xl max-h-60 object-cover"
                                                     />
@@ -198,7 +199,7 @@ const AdminMessages = () => {
                     </form>
                     {imagePreview && (
                         <div className="mt-3 flex items-center gap-3">
-                            <img src={imagePreview} alt="Preview" className="w-20 h-20 object-cover rounded-xl border" />
+                            <img src={assetUrl(imagePreview)} alt="Preview" className="w-20 h-20 object-cover rounded-xl border" />
                             <button
                                 type="button"
                                 onClick={() => {

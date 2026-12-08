@@ -4,6 +4,7 @@ import { X, ImagePlus, Save, RotateCcw, Link2, Upload } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { emitProductUpdated } from '../lib/productEvents';
 import ProductImage from './ProductImage';
+import { apiFetch } from '../lib/api';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -52,7 +53,7 @@ const EditProductModal = ({ product, onClose, onSaved }) => {
 
     useEffect(() => {
         let alive = true;
-        fetch('/api/categories')
+        apiFetch('/api/categories')
             .then((r) => (r.ok ? r.json() : []))
             .then((data) => alive && setCategories(Array.isArray(data) ? data : []))
             .catch(() => {});
@@ -154,7 +155,7 @@ const EditProductModal = ({ product, onClose, onSaved }) => {
                 headers['Content-Type'] = 'application/json';
                 body = JSON.stringify(changes);
             }
-            const res = await fetch(`/api/products/${product.id}`, { method: 'PATCH', headers, body });
+            const res = await apiFetch(`/api/products/${product.id}`, { method: 'PATCH', headers, body });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data.error || `Save failed (${res.status})`);
 
